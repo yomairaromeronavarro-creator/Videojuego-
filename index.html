@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Jovancito saves Minnie 💖</title>
+<style>
+  body { text-align: center; background: #87CEEB; font-family: Arial; }
+  canvas { background: linear-gradient(#87CEEB, #ffffff); display: block; margin: auto; }
+</style>
+</head>
+<body>
+
+<h2>Jovancito saves Minnie 💖</h2>
+<p>Use arrows ⬅️➡️ to move and ⬆️ to jump</p>
+<p>Collect hearts 💕 to prove your love!</p>
+
+<canvas id="game" width="400" height="300"></canvas>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b5f1d.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let canvas = document.getElementById("game");
+let ctx = canvas.getContext("2d");
+
+let music = document.getElementById("music");
+document.addEventListener("click", () => music.play());
+
+let player = { x: 50, y: 220, w: 30, h: 30, dy: 0, jumping: false };
+let gravity = 0.5;
+
+let minnie = { x: 330, y: 220, w: 30, h: 30 };
+
+let hearts = [
+  {x:150,y:200, collected:false},
+  {x:250,y:180, collected:false}
+];
+
+let keys = {};
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function update() {
+  if(keys["ArrowRight"]) player.x += 3;
+  if(keys["ArrowLeft"]) player.x -= 3;
+
+  if(keys["ArrowUp"] && !player.jumping) {
+    player.dy = -10;
+    player.jumping = true;
+  }
+
+  player.dy += gravity;
+  player.y += player.dy;
+
+  if(player.y >= 220) {
+    player.y = 220;
+    player.jumping = false;
+  }
+
+  // Collect hearts
+  hearts.forEach(h => {
+    if(!h.collected &&
+       player.x < h.x+20 &&
+       player.x+30 > h.x &&
+       player.y < h.y+20 &&
+       player.y+30 > h.y){
+         h.collected = true;
+       }
+  });
+
+  // Win condition
+  let allHearts = hearts.every(h => h.collected);
+
+  if(allHearts &&
+     player.x < minnie.x + 30 &&
+     player.x + 30 > minnie.x) {
+
+    alert("You saved Minnie 💖\nLove always wins 💕");
+    location.reload();
+  }
+}
+
+function drawHeart(x,y){
+  ctx.fillStyle = "pink";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x-5,y,5,0,Math.PI,true);
+  ctx.arc(x+5,y,5,0,Math.PI,true);
+  ctx.lineTo(x,y+10);
+  ctx.fill();
+}
+
+function draw() {
+  ctx.clearRect(0,0,400,300);
+
+  // Player
+  ctx.fillStyle = "red";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.fillStyle = "white";
+  ctx.fillText("J", player.x+10, player.y+20);
+
+  // Minnie
+  ctx.fillStyle = "pink";
+  ctx.fillRect(minnie.x, minnie.y, 30, 30);
+  ctx.fillStyle = "black";
+  ctx.fillText("M", minnie.x+10, minnie.y+20);
+
+  // Hearts
+  hearts.forEach(h => {
+    if(!h.collected) drawHeart(h.x, h.y);
+  });
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
